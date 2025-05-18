@@ -1,0 +1,39 @@
+﻿using System;
+using UnityEngine;
+
+namespace HelperExtensions
+{
+	public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
+	{
+		public static T Instance
+		{
+			get
+			{
+				if (_instance == null) _instance = FindObjectOfType<T>(true);
+				if (_instance == null) Debug.LogError("Singleton of type : " + typeof(T).Name + " not found on scene");
+
+				return _instance;
+			}
+		}
+		private static T _instance;
+
+		
+		/// <summary>
+		/// Use this function to cache instance and destroy duplicate objects.
+		/// Also use DontDestroyOnLoad if "persistent" is wanted
+		/// </summary>
+		protected void InitializeSingleton(bool persistent = false)
+		{
+			if (_instance == null)
+			{
+				_instance = (T)Convert.ChangeType(this, typeof(T));
+				if (persistent) DontDestroyOnLoad(_instance);
+			}
+			else
+			{
+				Debug.LogWarning($"Another instance of Singleton<{typeof(T).Name}> detected on GO {name}. Destroyed", gameObject);
+				Destroy(this);
+			}
+		}
+	}
+}
