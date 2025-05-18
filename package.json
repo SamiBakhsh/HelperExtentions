@@ -3,7 +3,7 @@
   "version": "1.0.0",
   "displayName": "Helper Extentions",
   "description": "A set of scripts that helps!",
-  "unity": "6000.1.1",
+  "unity": "6000.1",
   "dependencies": {
     "com.unity.ugui": "1.0.0"
 },
