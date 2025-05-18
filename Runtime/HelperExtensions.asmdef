@@ -6,9 +6,6 @@
 		"Unity.TextMeshPro",
         "LeanTween"
     ],
-	"defineConstraints": [
-    "LEANTWEEN_PRESENT"
-  ],
     "includePlatforms": [],
     "excludePlatforms": [],
     "allowUnsafeCode": false,
