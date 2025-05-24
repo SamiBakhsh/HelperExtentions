@@ -1,0 +1,42 @@
+using System.Collections;
+using System.Collections.Generic;
+using UnityEngine;
+
+    #ROOTNAMESPACEBEGIN#
+public class #SCRIPTNAME# : MonoBehaviour
+{
+
+#region Public Fields
+#NOTRIM#
+#endregion
+
+#region Serialized Fields
+#NOTRIM#
+#endregion
+
+#region Private & Protected Fields
+#NOTRIM#
+#endregion
+
+#region Constructors
+#NOTRIM#
+#endregion
+
+#region Unity Methods
+#NOTRIM#
+#endregion
+
+#region Public Methods
+#NOTRIM#
+#endregion
+
+#region Private & Protected Methods
+#NOTRIM#
+#endregion
+
+#region Event Trigger Methods
+#NOTRIM#
+#endregion
+
+}
+#ROOTNAMESPACEEND#
