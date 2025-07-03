@@ -9,8 +9,12 @@ namespace HelperExtensions
 		{
 			get
 			{
-				if (_instance == null) _instance = FindObjectOfType<T>(true);
-				if (_instance == null) Debug.LogError("Singleton of type : " + typeof(T).Name + " not found on scene");
+				if (_instance == null) _instance = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+				if (_instance == null)
+				{
+					_instance = new GameObject(typeof(T).Name).AddComponent<T>();
+					Debug.Log("Singleton of type : " + typeof(T).Name + " not found on scene. Creating one automatically now");
+				}
 
 				return _instance;
 			}
@@ -19,21 +23,34 @@ namespace HelperExtensions
 
 		
 		/// <summary>
-		/// Use this function to cache instance and destroy duplicate objects.
-		/// Also use DontDestroyOnLoad if "persistent" is wanted
+		/// Initializes the singleton instance of the current class.
+		/// Ensures only one instance exists and optionally makes it persistent across scenes.
 		/// </summary>
+		/// <param name="persistent">If true, the singleton will not be destroyed on scene load.</param>
 		protected void InitializeSingleton(bool persistent = false)
 		{
+			// If no instance exists yet, assign this instance as the singleton.
 			if (_instance == null)
 			{
 				_instance = (T)Convert.ChangeType(this, typeof(T));
-				if (persistent) DontDestroyOnLoad(_instance);
+
+				// If persistence is requested, prevent this instance from being destroyed on scene load.
+				if (persistent)
+					DontDestroyOnLoad(_instance);
 			}
-			else
+			// If another instance already exists and it's not this one, destroy this duplicate.
+			else if (_instance != this)
 			{
 				Debug.LogWarning($"Another instance of Singleton<{typeof(T).Name}> detected on GO {name}. Destroyed", gameObject);
 				Destroy(this);
 			}
+			// If the instance is already set and it's this one, apply persistence if requested.
+			else
+			{
+				if (persistent)
+					DontDestroyOnLoad(_instance);
+			}
 		}
+
 	}
 }
