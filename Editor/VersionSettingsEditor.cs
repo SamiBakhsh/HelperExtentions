@@ -64,20 +64,19 @@ namespace HelperExtensions{
             // Only check compatibility if minimum version is valid
             if(minValid){
                 string currentVersion = Application.version;
-                bool currentValid = VersionChecker.IsBuildValid();
-                ;
+                bool isCurrentValid = VersionChecker.IsBuildValid();
 
                 EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
 
                 // Draw icon
-                GUILayout.Label(currentValid ? greenCheckIcon : redErrorIcon, GUILayout.Width(24), GUILayout.Height(24));
+                GUILayout.Label(isCurrentValid ? greenCheckIcon : redErrorIcon, GUILayout.Width(24), GUILayout.Height(24));
 
                 // Add some spacing before text
                 GUILayout.Space(4);
 
                 // Draw text
                 GUIStyle helpBoxText = new GUIStyle(EditorStyles.label) {wordWrap = true, fontSize = EditorStyles.label.fontSize + 1, fontStyle = FontStyle.Bold,};
-                EditorGUILayout.LabelField(currentValid ? $"Current build ({currentVersion}) is compatible with the minimum required version ({settings.minimumRequiredVersion})." : $"Current build ({currentVersion}) is below the minimum required version ({settings.minimumRequiredVersion})! Upgrade required.", helpBoxText);
+                EditorGUILayout.LabelField(isCurrentValid ? $"Current build ({currentVersion}) is compatible with the minimum required version ({settings.minimumRequiredVersion})." : $"Current build ({currentVersion}) is below the minimum required version ({settings.minimumRequiredVersion})! Upgrade required.", helpBoxText);
 
                 EditorGUILayout.EndHorizontal();
             }

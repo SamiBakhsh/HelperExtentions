@@ -4,6 +4,7 @@ using UnityEditor;
 using UnityEngine;
 
 namespace HelperExtensions{
+    [InitializeOnLoad]
     public class VersionSettingsSync{
 
         #region Public Fields
@@ -16,13 +17,15 @@ namespace HelperExtensions{
 
         #region Private & Protected Fields
 
+        private static VersionSettings settings;
         #endregion
 
         #region Constructors
 
         static VersionSettingsSync(){
             // Run after Unity loads
-            EditorApplication.delayCall += SyncVersion;
+            EditorApplication.update -= SyncVersion;
+            EditorApplication.update += SyncVersion;
         }
 
         #endregion
@@ -38,14 +41,14 @@ namespace HelperExtensions{
         #region Private & Protected Methods
 
         private static void SyncVersion(){
-            var settings = Resources.Load<VersionSettings>("VersionSettings");
-            if(settings == null)
+            settings ??= Resources.Load<VersionSettings>("VersionSettings");
+            if (settings == null)
                 return;
 
             string playerVersion = PlayerSettings.bundleVersion;
-
-            if(settings.currentBuildVersion != playerVersion){
-                settings.currentBuildVersion = playerVersion;
+            
+            if(settings.buildVersion != playerVersion){
+                settings.buildVersion = playerVersion;
                 EditorUtility.SetDirty(settings);
                 AssetDatabase.SaveAssets();
 

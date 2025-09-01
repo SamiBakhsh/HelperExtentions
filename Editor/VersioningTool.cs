@@ -21,6 +21,7 @@ namespace HelperExtensions{
         private static string lastBaseVersion = "";
 
         private static bool IsToolEnabled;
+        private static bool RenameProductName;
         #endregion
 
         #region Constructors
@@ -28,6 +29,11 @@ namespace HelperExtensions{
         static VersioningTool(){
 
             IsToolEnabled = EditorPrefs.GetBool("IsToolEnabled", false);
+            RenameProductName = EditorPrefs.GetBool("RenameProductName", false);
+            
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Versioning Tool", IsToolEnabled);
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Rename Product Name", RenameProductName);
+            
             
             // Runs automatically in editor to detect base version changes
             EditorApplication.update -= Update;
@@ -41,7 +47,7 @@ namespace HelperExtensions{
         #endregion
 
         #region Menu Items
-        [MenuItem("Tools/VersioningTool/Enable Versioning Tool",priority=0)]
+        [MenuItem("Tools/Versioning Tool/Enable Versioning Tool",priority=0)]
         private static void MenuEnableVersioningTool(){
             IsToolEnabled = !IsToolEnabled;
             EditorPrefs.SetBool("IsToolEnabled", IsToolEnabled);
@@ -51,57 +57,40 @@ namespace HelperExtensions{
                 CreateVersionSettingsAsset();
             }
             
-            Menu.SetChecked($"Tools/VersioningTool/Enable Versioning Tool", IsToolEnabled);
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Versioning Tool", IsToolEnabled);
             //Disable checks
             if(!IsToolEnabled){
-                Menu.SetChecked($"Tools/VersioningTool/Alpha Version", false);
-                Menu.SetChecked($"Tools/VersioningTool/Beta Version", false);
-                Menu.SetChecked($"Tools/VersioningTool/Release Candidate Version", false);
-                Menu.SetChecked($"Tools/VersioningTool/Release Version", false);
+                Menu.SetChecked($"Tools/Versioning Tool/Alpha Version", false);
+                Menu.SetChecked($"Tools/Versioning Tool/Beta Version", false);
+                Menu.SetChecked($"Tools/Versioning Tool/Release Candidate Version", false);
+                Menu.SetChecked($"Tools/Versioning Tool/Release Version", false);
             } else{
                 ValidateMenuItem("Alpha Version", "alpha");
                 ValidateMenuItem("Beta Version", "beta");
                 ValidateMenuItem("Release Candidate Version", "rc");
                 ValidateMenuItem("Release Version", "");
             }
-           
-            
+  
         }
+        
+        [MenuItem("Tools/Versioning Tool/Enable Rename Product Name",priority=1)]
+        private static void MenuRenameProductName(){
+            RenameProductName = !RenameProductName;
+            EditorPrefs.SetBool("RenameProductName", RenameProductName);
 
-        /// <summary>
-        /// Ensures that a <c>VersionSettings</c> asset exists in the Resources folder.
-        /// <para>If the asset is not found, this method creates a new one at <c>Assets/Resources/VersionSettings.asset</c>.</para>
-        /// <para>Also ensures that the <c>Resources</c> folder exists before creating the asset.</para>
-        /// </summary>
-        private static void CreateVersionSettingsAsset(){
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Rename Product Name", RenameProductName);
 
-            var versionSettings = Resources.Load<VersionSettings>("VersionSettings");
-            if(versionSettings == null){
-                // Ensure the Resources folder exists
-                string resourcesPath = "Assets/Resources";
-                if (!Directory.Exists(resourcesPath))
-                {
-                    Directory.CreateDirectory(resourcesPath);
-                    AssetDatabase.Refresh();
-                }
-                    
-                // Path where asset will be created
-                string assetPath = Path.Combine(resourcesPath, "VersionSettings.asset");
-
-                VersionSettings asset = ScriptableObject.CreateInstance<VersionSettings>();
-                AssetDatabase.CreateAsset(asset, assetPath);
-                AssetDatabase.SaveAssets();
-                AssetDatabase.Refresh();
-
-                Debug.Log("VersionSettings asset created at " + assetPath);
-
-                // Select it in Project window
-                EditorUtility.FocusProjectWindow();
-                Selection.activeObject = asset;
+            if (RenameProductName)
+            {
+                Debug.Log("[VersioningTool] Automatic renaming of Product Name is ENABLED. Re-enter the build version to apply the update.");
+            }
+            else
+            {
+                Debug.Log("[VersioningTool] Automatic renaming of Product Name is DISABLED. Remember to update the Product Name manually without including the version number.");
             }
         }
 
-        [MenuItem("Tools/VersioningTool/Alpha Version")]
+        [MenuItem("Tools/Versioning Tool/Alpha Version")]
         private static void MenuAlphaVersion(){
             if(!IsToolEnabled){
                 //If Tool is not enabled return
@@ -110,7 +99,7 @@ namespace HelperExtensions{
             SetAlphaVersion();
         }
 
-        [MenuItem("Tools/VersioningTool/Beta Version")]
+        [MenuItem("Tools/Versioning Tool/Beta Version")]
         private static void MenuBetaVersion(){
             if(!IsToolEnabled){
                 //If Tool is not enabled return
@@ -119,7 +108,7 @@ namespace HelperExtensions{
             SetBetaVersion();
         }
 
-        [MenuItem("Tools/VersioningTool/Release Candidate Version")]
+        [MenuItem("Tools/Versioning Tool/Release Candidate Version")]
         private static void MenuRCVersion(){
             if(!IsToolEnabled){
                 //If Tool is not enabled return
@@ -128,7 +117,7 @@ namespace HelperExtensions{
             SetRCVersion();
         }
 
-        [MenuItem("Tools/VersioningTool/Release Version")]
+        [MenuItem("Tools/Versioning Tool/Release Version")]
         private static void MenuReleaseVersion(){
             if(!IsToolEnabled){
                 //If Tool is not enabled return
@@ -140,38 +129,47 @@ namespace HelperExtensions{
         #endregion
 
         #region Menu Validation (for checkmarks)
+        
+        [MenuItem("Tools/Versioning Tool/Enable Rename Product Name", true)]
+        private static bool ValidateEnableRenameProductName(){
+            if(!IsToolEnabled){
+                //If Tool is not enabled return false
+                return false;
+            }
+            return true;
+        }
 
-        [MenuItem("Tools/VersioningTool/Alpha Version", true)]
+        [MenuItem("Tools/Versioning Tool/Alpha Version", true)]
         private static bool ValidateAlpha(){
             if(!IsToolEnabled){
-                //If Tool is not enabled return
+                //If Tool is not enabled return false
                 return false;
             }
             return ValidateMenuItem("Alpha Version", "alpha");
         }
 
-        [MenuItem("Tools/VersioningTool/Beta Version", true)]
+        [MenuItem("Tools/Versioning Tool/Beta Version", true)]
         private static bool ValidateBeta(){
             if(!IsToolEnabled){
-                //If Tool is not enabled return
+                //If Tool is not enabled return false
                 return false;
             }
             return ValidateMenuItem("Beta Version", "beta");
         }
 
-        [MenuItem("Tools/VersioningTool/Release Candidate Version", true)]
+        [MenuItem("Tools/Versioning Tool/Release Candidate Version", true)]
         private static bool ValidateRC(){
             if(!IsToolEnabled){
-                //If Tool is not enabled return
+                //If Tool is not enabled return false
                 return false;
             }
             return ValidateMenuItem("Release Candidate Version", "rc");
         }
 
-        [MenuItem("Tools/VersioningTool/Release Version", true)]
+        [MenuItem("Tools/Versioning Tool/Release Version", true)]
         private static bool ValidateRelease(){
             if(!IsToolEnabled){
-                //If Tool is not enabled return
+                //If Tool is not enabled return false
                 return false;
             }
             return ValidateMenuItem("Release Version", "");
@@ -180,7 +178,7 @@ namespace HelperExtensions{
 // Helper method to handle checkmarks
         private static bool ValidateMenuItem(string menuName, string type){
             string currentType = GetPreReleaseLabel(PlayerSettings.bundleVersion);
-            Menu.SetChecked($"Tools/VersioningTool/{menuName}", currentType == type);
+            Menu.SetChecked($"Tools/Versioning Tool/{menuName}", currentType == type);
             return true;
         }
 
@@ -257,13 +255,46 @@ namespace HelperExtensions{
             EditorPrefs.SetInt("BetaBuildCount", 0);
             EditorPrefs.SetInt("RCBuildCount", 0);
 
-            Debug.Log($"[VersioningTool] Set version to {version} | Product name updated to {PlayerSettings.productName}");
+            Debug.Log($"[VersioningTool] Set version to {version}");
             return version;
         }
 
         #endregion
 
         #region Private & Protected Methods
+        
+        /// <summary>
+        /// Ensures that a <c>VersionSettings</c> asset exists in the Resources folder.
+        /// <para>If the asset is not found, this method creates a new one at <c>Assets/Resources/VersionSettings.asset</c>.</para>
+        /// <para>Also ensures that the <c>Resources</c> folder exists before creating the asset.</para>
+        /// </summary>
+        private static void CreateVersionSettingsAsset(){
+
+            var versionSettings = Resources.Load<VersionSettings>("VersionSettings");
+            if(versionSettings == null){
+                // Ensure the Resources folder exists
+                string resourcesPath = "Assets/Resources";
+                if (!Directory.Exists(resourcesPath))
+                {
+                    Directory.CreateDirectory(resourcesPath);
+                    AssetDatabase.Refresh();
+                }
+                    
+                // Path where asset will be created
+                string assetPath = Path.Combine(resourcesPath, "VersionSettings.asset");
+
+                VersionSettings asset = ScriptableObject.CreateInstance<VersionSettings>();
+                AssetDatabase.CreateAsset(asset, assetPath);
+                AssetDatabase.SaveAssets();
+                AssetDatabase.Refresh();
+
+                Debug.Log("VersionSettings asset created at " + assetPath);
+
+                // Select it in Project window
+                EditorUtility.FocusProjectWindow();
+                Selection.activeObject = asset;
+            }
+        }
 
         private static void Update(){
             if(!IsToolEnabled){
@@ -285,7 +316,7 @@ namespace HelperExtensions{
 
                 UpdateProductName();
                 Debug.Log($"[VersioningTool] Base version is set to {currentBase}");
-                Debug.Log("💡 To change pre-release label, use Tools → Build → Set Alpha, Beta, Release Candidate, or Release Version.");
+                Debug.Log("💡 To change pre-release label, use Tools → Versioning Tool → Set Alpha, Beta, Release Candidate, or Release Version.");
 
             }
         }
@@ -297,6 +328,9 @@ namespace HelperExtensions{
         }
 
         private static void UpdateProductName(){
+            if(!RenameProductName){
+                return;
+            }
             // Replace dots with underscores and hyphens with underscores
             string sanitizedVersion = PlayerSettings.bundleVersion.Replace('.', '_');
 
