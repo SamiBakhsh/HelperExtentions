@@ -9,6 +9,9 @@ namespace HelperExtensions{
         #region Public Methods
 
         public static bool IsBuildValid(){
+            if(!IsValidVersion(Application.version) || !IsValidVersion(VersionSettings.Instance.minimumRequiredVersion)){
+                return false;
+            }
             var current = new SemVer(Application.version);
             var minimum = new SemVer(VersionSettings.Instance.minimumRequiredVersion);
 

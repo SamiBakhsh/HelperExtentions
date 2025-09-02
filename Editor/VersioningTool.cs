@@ -31,13 +31,11 @@ namespace HelperExtensions{
             IsToolEnabled = EditorPrefs.GetBool("IsToolEnabled", false);
             RenameProductName = EditorPrefs.GetBool("RenameProductName", false);
             
-            Menu.SetChecked($"Tools/Versioning Tool/Enable Versioning Tool", IsToolEnabled);
-            Menu.SetChecked($"Tools/Versioning Tool/Enable Rename Product Name", RenameProductName);
-            
-            
             // Runs automatically in editor to detect base version changes
             EditorApplication.update -= Update;
             EditorApplication.update += Update;
+
+            EditorApplication.delayCall += UpdateCheckmarks;
         }
 
         #endregion
@@ -129,6 +127,11 @@ namespace HelperExtensions{
         #endregion
 
         #region Menu Validation (for checkmarks)
+        
+        private static void UpdateCheckmarks(){
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Versioning Tool", IsToolEnabled);
+            Menu.SetChecked($"Tools/Versioning Tool/Enable Rename Product Name", RenameProductName);
+        }
         
         [MenuItem("Tools/Versioning Tool/Enable Rename Product Name", true)]
         private static bool ValidateEnableRenameProductName(){

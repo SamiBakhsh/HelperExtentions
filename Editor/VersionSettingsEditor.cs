@@ -76,7 +76,7 @@ namespace HelperExtensions{
 
                 // Draw text
                 GUIStyle helpBoxText = new GUIStyle(EditorStyles.label) {wordWrap = true, fontSize = EditorStyles.label.fontSize + 1, fontStyle = FontStyle.Bold,};
-                EditorGUILayout.LabelField(isCurrentValid ? $"Current build ({currentVersion}) is compatible with the minimum required version ({settings.minimumRequiredVersion})." : $"Current build ({currentVersion}) is below the minimum required version ({settings.minimumRequiredVersion})! Upgrade required.", helpBoxText);
+                EditorGUILayout.LabelField(isCurrentValid ? $"Current build ({currentVersion}) is compatible with the minimum required version ({settings.minimumRequiredVersion})." : $"Current build ({currentVersion}) semantic not valid or is below the minimum required version ({settings.minimumRequiredVersion})! Upgrade required.", helpBoxText);
 
                 EditorGUILayout.EndHorizontal();
             }
