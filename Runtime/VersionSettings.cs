@@ -2,7 +2,6 @@ using UnityEditor;
 using UnityEngine;
 
 namespace HelperExtensions{
-    [CreateAssetMenu(fileName = "VersionSettings", menuName = "Project/Version Settings")]
     public class VersionSettings : ScriptableObject{
 
         #region Public Fields
@@ -54,6 +53,7 @@ namespace HelperExtensions{
 
         #region Private & Protected Methods
 
+        #if UNITY_EDITOR
         private void OnValidate(){
             // Validate minimum required version
             if (!VersionChecker.IsValidVersion(minimumRequiredVersion))
@@ -80,6 +80,7 @@ namespace HelperExtensions{
             }
             
         }
+        #endif
 
         #endregion
         

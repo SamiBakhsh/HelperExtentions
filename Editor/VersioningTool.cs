@@ -30,6 +30,7 @@ namespace HelperExtensions{
 
             IsToolEnabled = EditorPrefs.GetBool("IsToolEnabled", false);
             RenameProductName = EditorPrefs.GetBool("RenameProductName", false);
+            lastBaseVersion = EditorPrefs.GetString("lastBaseVersion", string.Empty);
             
             // Runs automatically in editor to detect base version changes
             EditorApplication.update -= Update;
@@ -316,6 +317,7 @@ namespace HelperExtensions{
                 EditorPrefs.SetInt("BetaBuildCount", 0);
                 EditorPrefs.SetInt("RCBuildCount", 0);
                 lastBaseVersion = currentBase;
+                EditorPrefs.SetString("lastBaseVersion", lastBaseVersion);
 
                 UpdateProductName();
                 Debug.Log($"[VersioningTool] Base version is set to {currentBase}");

@@ -76,7 +76,7 @@ namespace HelperExtensions
             // Set up components
             myTextMesh = GetComponent<TextMeshProUGUI>();
             containerRectTransform = transform.parent.GetComponent<RectTransform>();
-            myTextMesh.enableWordWrapping = false;
+            myTextMesh.textWrappingMode = TextWrappingModes.NoWrap;
             myTextMesh.overflowMode = TextOverflowModes.Overflow;
 
             // Initialize dimensions
