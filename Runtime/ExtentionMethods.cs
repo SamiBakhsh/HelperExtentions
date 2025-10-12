@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using System.Reflection;
 using System.Security.Cryptography;
 using System.Text;
 using System.Threading.Tasks;
@@ -614,6 +615,114 @@ namespace HelperExtensions
         {
             return guid == Guid.Empty;
         }
+        
+        /// <summary>
+        /// Sets the value of a private instance field on a target object using reflection.
+        /// </summary>
+        /// <param name="target">The object whose private field will be modified. Must not be <c>null</c>.</param>
+        /// <param name="fieldName">The name of the private field to set.</param>
+        /// <param name="value">The new value to assign to the specified field.</param>
+        /// <remarks>
+        /// This method uses reflection to locate and modify a private instance field on the specified target object.
+        /// If the target is <c>null</c> or the field cannot be found, an error message is logged to the Unity console.
+        /// </remarks>
+        /// <example>
+        /// <code>
+        /// MyClass myClass = new MyClass();
+        /// SetPrivateField(myClass, "_myPrivateField", 28);
+        /// </code>
+        /// </example>
+        public static void SetPrivateField(object target, string fieldName, object value)
+        {
+            if (target == null)
+            {
+                Debug.LogError("Target object is null.");
+                return;
+            }
+    
+            var type = target.GetType();
+            var field = type.GetField(fieldName, BindingFlags.NonPublic | BindingFlags.Instance);
 
+            if (field == null)
+            {
+                Debug.LogError($"Field '{fieldName}' not found on type '{type.FullName}'.");
+                return;
+            }
+
+            field.SetValue(target, value);
+        }
+
+        #region Delayed Runner Utility
+
+        private class DelayedCallRunner : MonoBehaviour { }
+
+        private static DelayedCallRunner _runner;
+
+        /// <summary>
+        /// Ensures the persistent runner object exists.
+        /// </summary>
+        private static void EnsureRunnerExists()
+        {
+            if (_runner != null) return;
+
+            var go = new GameObject("[DelayedCallUtility]");
+            UnityEngine.Object.DontDestroyOnLoad(go);
+            _runner = go.AddComponent<DelayedCallRunner>();
+        }
+
+        /// <summary>
+        /// Delays the invocation of a given Action by the specified number of seconds.
+        /// Works even if the original MonoBehaviour is disabled or destroyed.
+        /// </summary>
+        public static void DelayCall(this Action action, float delaySeconds)
+        {
+            EnsureRunnerExists();
+            _runner.StartCoroutine(DelayRoutine(action, delaySeconds));
+        }
+        
+        /// <summary>
+        /// Delays the invocation of a given Action by the specified number of frames.
+        /// </summary>
+        public static void DelayCallByFrame(this Action action, int framesToWait)
+        {
+            EnsureRunnerExists();
+            _runner.StartCoroutine(DelayRoutineFrames(action, framesToWait));
+        }
+
+        private static IEnumerator DelayRoutine(Action action, float delay)
+        {
+            yield return new WaitForSeconds(delay);
+
+            // Safely invoke action if it's still valid
+            try
+            {
+                action?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"DelayedCallUtility: Exception in delayed call - {ex.Message}");
+            }
+        }
+        
+        private static IEnumerator DelayRoutineFrames(Action action, int frameCount)
+        {
+            for (int i = 0; i < frameCount; i++){
+                yield return null; //Wait one frame
+            }
+
+            // Safely invoke action if it's still valid
+            try
+            {
+                action?.Invoke();
+            }
+            catch (Exception ex)
+            {
+                Debug.LogWarning($"DelayedCallUtility: Exception in delayed call (frames) - {ex.Message}");
+            }
+        }
+
+        #endregion
+
+        
     }
 }
