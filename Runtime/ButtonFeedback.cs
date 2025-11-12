@@ -101,6 +101,9 @@ namespace HelperExtensions
         /// </summary>
         [Tooltip("Buttons with same ID will behave like a toggle group. When a button is selected, other buttons of the same ID will be deselected. Empty groupID will make the button work independently.")]
         [SerializeField] private string groupID;
+
+        [Tooltip("The alpha threshold specifies the minimum alpha a pixel must have for the event to considered a \"hit\" on the Image.\n \nAn value of 1 would cause only fully opaque pixels to register raycast events on the Image.\n \nRead/Write must be enabled in the advanced Texture Import Settings for the sprite and disabling atlassing for the sprite.")]
+        [SerializeField, Range(0,1)] private float alphaHitTestMinimumThreshold; 
         [Space(10)]
         [MustBeAssigned][SerializeField] private Sprite defaultSprite;
 
@@ -149,6 +152,12 @@ namespace HelperExtensions
         /// </summary>
         [Tooltip("If true, the button will work as a toggle (Has On/Off state) where the butten will retain the clickedSprite untill clicked again.")]
         [SerializeField] private bool isToggle;
+
+        /// <summary>
+        /// If true, the button will be toggled on start.
+        /// </summary>
+        [Tooltip("If true, the button will be toggled on start.")]
+        [SerializeField,ConditionalField(nameof(isToggle))] private bool selectedByDefault;
 
         /// <summary>
         /// Will disable the ability to click the same button to deselect. Will only be unselected when another button of the same <see cref="groupID"/> is clicked.
@@ -596,6 +605,17 @@ namespace HelperExtensions
         {
             //Set button reference
             button = GetComponent<Button>();
+           
+            try
+            {
+                if(alphaHitTestMinimumThreshold != 0){
+                    button.image.alphaHitTestMinimumThreshold = alphaHitTestMinimumThreshold;
+                }
+            }
+            catch (Exception e)
+            {
+                Debug.LogWarning($"Setting alphaHitTestMinimumThreshold on {name} failed: {e}");
+            }
 
             AddPointerClickListiner();
 
@@ -615,6 +635,10 @@ namespace HelperExtensions
                     Debug.LogWarning($"No TextMeshProUGUI found for button {name}. Removing alternateHoverText");
                     alternateHoverText = string.Empty;
                 }
+            }
+
+            if(selectedByDefault){
+                SetButtonClicked();
             }
         }
 
@@ -968,7 +992,7 @@ namespace HelperExtensions
         /// Slightly vibrates the <i>right</i> controller
         /// </summary>
         private void Vibrate(){
-            throw new NotImplementedException();
+            //throw new NotImplementedException();
         }
 
 
