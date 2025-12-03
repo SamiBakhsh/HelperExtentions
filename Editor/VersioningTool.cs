@@ -15,11 +15,7 @@ namespace HelperExtensions{
         #endregion
 
         #region Private & Protected Fields
-
-        private static string baseProductName = "HelperExtensions"; //<---- Your application name here
-
-        private static string lastBaseVersion = "";
-
+        
         private static bool IsToolEnabled;
         private static bool RenameProductName;
         #endregion
@@ -30,7 +26,6 @@ namespace HelperExtensions{
 
             IsToolEnabled = EditorPrefs.GetBool("IsToolEnabled", false);
             RenameProductName = EditorPrefs.GetBool("RenameProductName", false);
-            lastBaseVersion = EditorPrefs.GetString("lastBaseVersion", string.Empty);
             
             // Runs automatically in editor to detect base version changes
             EditorApplication.update -= Update;
@@ -288,6 +283,7 @@ namespace HelperExtensions{
                 string assetPath = Path.Combine(resourcesPath, "VersionSettings.asset");
 
                 VersionSettings asset = ScriptableObject.CreateInstance<VersionSettings>();
+                asset.SetBaseProductName(Application.productName);
                 AssetDatabase.CreateAsset(asset, assetPath);
                 AssetDatabase.SaveAssets();
                 AssetDatabase.Refresh();
@@ -311,13 +307,12 @@ namespace HelperExtensions{
                 Debug.LogError($"Invalid bundleVersion: '{currentBase}'" + " It must follow semantic versioning (Major.Minor.Patch[-Label.Number])\n" + " Examples: 2.0.0, 2.0.0-alpha.1, 2.0.0-beta.3");
             }
 
-            if(lastBaseVersion != currentBase){
+            if(VersionSettings.Instance.LastBaseVersion != currentBase){
                 // Base version changed, reset counters
                 EditorPrefs.SetInt("AlphaBuildCount", 0);
                 EditorPrefs.SetInt("BetaBuildCount", 0);
                 EditorPrefs.SetInt("RCBuildCount", 0);
-                lastBaseVersion = currentBase;
-                EditorPrefs.SetString("lastBaseVersion", lastBaseVersion);
+                VersionSettings.Instance.SetLastBaseVersion(currentBase);
 
                 UpdateProductName();
                 Debug.Log($"[VersioningTool] Base version is set to {currentBase}");
@@ -339,7 +334,7 @@ namespace HelperExtensions{
             // Replace dots with underscores and hyphens with underscores
             string sanitizedVersion = PlayerSettings.bundleVersion.Replace('.', '_');
 
-            PlayerSettings.productName = $"{baseProductName}({sanitizedVersion})";
+            PlayerSettings.productName = $"{VersionSettings.Instance.BaseProductName}({sanitizedVersion})";
         }
 
         #endregion

@@ -6,6 +6,10 @@ namespace HelperExtensions{
 
         #region Public Fields
 
+        public string BaseProductName => baseProductName;
+
+        public string LastBaseVersion => lastBaseVersion;
+
         [Tooltip("Minimum required version for this build.\n" + "Use standard semantic versioning: Major.Minor.Patch[-Label.Number]\n" + "Examples: 2.0.0, 2.0.0-alpha.1, 2.0.0-beta.3, 2.0.0-rc.2")]
         public string minimumRequiredVersion = "0.0.0-alpha.0";
         
@@ -37,10 +41,12 @@ namespace HelperExtensions{
 
         private static VersionSettings _instance;
 
+        private string baseProductName;
+        private string lastBaseVersion;
         #endregion
 
         #region Constructors
-
+        
         #endregion
 
         #region Unity Methods
@@ -49,6 +55,13 @@ namespace HelperExtensions{
 
         #region Public Methods
 
+        public void SetBaseProductName(string baseProductName){
+            this.baseProductName = baseProductName;
+        }
+
+        public void SetLastBaseVersion(string lastBaseVersion){
+            this.lastBaseVersion = lastBaseVersion;
+        }
         #endregion
 
         #region Private & Protected Methods

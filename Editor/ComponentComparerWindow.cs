@@ -13,8 +13,9 @@ namespace HelperExtensions{
         private GameObject gameObject2;
         private Vector2 scrollPosition;
         private Dictionary<string, ComparisonResult> comparisonResults = new Dictionary<string, ComparisonResult>();
+        private bool hasCompared;
 
-        [MenuItem("Tools/Component Comparer")]
+        [MenuItem("Tools/Helper Extensions/Component Comparer")]
         public static void ShowWindow(){
             GetWindow<ComponentComparerWindow>("Component Comparer");
         }
@@ -22,85 +23,102 @@ namespace HelperExtensions{
         private void OnGUI(){
             GUILayout.Label("Compare Components Between GameObjects", EditorStyles.boldLabel);
 
-            gameObject1 = (GameObject) EditorGUILayout.ObjectField("GameObject 1", gameObject1, typeof(GameObject), true);
-            gameObject2 = (GameObject) EditorGUILayout.ObjectField("GameObject 2", gameObject2, typeof(GameObject), true);
+            // Input section
+            using(new EditorGUILayout.VerticalScope(EditorStyles.helpBox)){
+                gameObject1 = (GameObject) EditorGUILayout.ObjectField("GameObject 1", gameObject1, typeof(GameObject), true);
+                gameObject2 = (GameObject) EditorGUILayout.ObjectField("GameObject 2", gameObject2, typeof(GameObject), true);
 
-            if(GUILayout.Button("Compare Components")){
-                CompareGameObjects();
+                using(new EditorGUI.DisabledScope(gameObject1 == null || gameObject2 == null)){
+                    if(GUILayout.Button("Compare Components", GUILayout.Height(24))){
+                        CompareGameObjects();
+                        hasCompared = true;
+                        GUI.FocusControl(null);
+                    }
+                }
             }
 
-            if(comparisonResults.Count > 0){
-                GUILayout.Space(20);
-                GUILayout.Label("Comparison Results:", EditorStyles.boldLabel);
-                scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition);
+            GUILayout.Space(10);
 
-                foreach (var result in comparisonResults){
-                    EditorGUILayout.BeginVertical(EditorStyles.helpBox);
-                    EditorGUILayout.LabelField($"Component: {result.Key}", EditorStyles.boldLabel);
+            // Initial hint before any comparison
+            if(!hasCompared){
+                EditorGUILayout.HelpBox("Assign two GameObjects and click 'Compare Components' to see differences.", MessageType.Info);
+                return;
+            }
 
-                    foreach (var fieldResult in result.Value.fieldResults){
-                        EditorGUILayout.BeginVertical();
-
-                        EditorGUILayout.BeginHorizontal(EditorStyles.helpBox);
-                        EditorGUILayout.LabelField($"{fieldResult.Key}:", GUILayout.Width(150));
-
-                        GUIStyle redStyle = new GUIStyle(EditorStyles.label);
-                        redStyle.normal.textColor = Color.red;
-                        GUIStyle yellowStyle = new GUIStyle(EditorStyles.label);
-                        yellowStyle.normal.textColor = Color.yellow;
-                        GUIStyle grayStyle = new GUIStyle(EditorStyles.boldLabel);
-                        grayStyle.normal.textColor = Color.gray5;
-
-                        EditorGUILayout.LabelField("is Different", redStyle);
-                        EditorGUILayout.EndHorizontal();
-
-                        GUILayout.Space(2);
-
-                        EditorGUILayout.BeginHorizontal();
-                        GUILayout.Space(15);
-                        EditorGUILayout.BeginVertical();
-
-                        int lineIndex = 0;
-                        foreach (string line in fieldResult.Value.descriptionLines){
-                            EditorGUILayout.BeginHorizontal();
-
-                            if(line.Contains("ObjectA: ")){
-                                EditorGUILayout.LabelField("ObjectA: ", EditorStyles.centeredGreyMiniLabel, GUILayout.Width(55));
-                                EditorGUILayout.LabelField(line.Replace("ObjectA: ", String.Empty), fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex + 1) || fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex) ? yellowStyle : EditorStyles.label);
-
-                            } else if(line.Contains("ObjectB: ")){
-                                EditorGUILayout.LabelField("ObjectB: ", EditorStyles.centeredGreyMiniLabel, GUILayout.Width(55));
-                                EditorGUILayout.LabelField(line.Replace("ObjectB: ", String.Empty), fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex + 1) || fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex) ? yellowStyle : EditorStyles.label);
-
-                            } else{
-                                EditorGUILayout.LabelField(line);
-                            }
-
-                            EditorGUILayout.EndHorizontal();
-
-                            lineIndex++;
-                        }
-
-                        EditorGUILayout.EndVertical();
-                        EditorGUILayout.EndHorizontal();
-
-                        EditorGUILayout.EndVertical();
-
-                        GUILayout.Space(5);
-                    }
-
-                    EditorGUILayout.EndVertical();
-                    GUILayout.Space(10);
-                }
-
-                EditorGUILayout.EndScrollView();
-            } else{
-                GUILayout.Space(20);
+            // No differences
+            if(comparisonResults == null || comparisonResults.Count == 0){
                 GUIStyle greenStyle = new GUIStyle(EditorStyles.boldLabel);
                 greenStyle.normal.textColor = Color.green;
                 GUILayout.Label("Object fields are identical", greenStyle);
+                return;
             }
+
+            // Prepare styles once per frame (not per line)
+            GUIStyle redStyle = new GUIStyle(EditorStyles.label);
+            redStyle.normal.textColor = Color.red;
+
+            GUIStyle yellowStyle = new GUIStyle(EditorStyles.label);
+            yellowStyle.normal.textColor = Color.yellow;
+
+            GUIStyle grayMini = new GUIStyle(EditorStyles.centeredGreyMiniLabel);
+
+            GUILayout.Label("Comparison Results", EditorStyles.boldLabel);
+
+            // Scroll area for results – button and inputs stay visible above
+            scrollPosition = EditorGUILayout.BeginScrollView(scrollPosition, GUILayout.ExpandHeight(true));
+
+            foreach (var result in comparisonResults){
+                using(new EditorGUILayout.VerticalScope(EditorStyles.helpBox)){
+                    EditorGUILayout.LabelField($"Component: {result.Key}", EditorStyles.boldLabel);
+
+                    foreach (var fieldResult in result.Value.fieldResults){
+                        using(new EditorGUILayout.VerticalScope()){
+                            // Header line for the field
+                            using(new EditorGUILayout.HorizontalScope(EditorStyles.helpBox)){
+                                EditorGUILayout.LabelField($"{fieldResult.Key}:", GUILayout.Width(150));
+                                EditorGUILayout.LabelField("is Different", redStyle);
+                            }
+
+                            GUILayout.Space(2);
+
+                            using(new EditorGUILayout.HorizontalScope()){
+                                GUILayout.Space(15);
+                                using(new EditorGUILayout.VerticalScope()){
+                                    int lineIndex = 0;
+
+                                    foreach (string line in fieldResult.Value.descriptionLines){
+                                        using(new EditorGUILayout.HorizontalScope()){
+                                            bool highlightAsRefDiff = fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex) || fieldResult.Value.sameNameDiffRefForCollection.Contains(lineIndex + 1);
+
+                                            if(line.Contains("ObjectA: ")){
+                                                EditorGUILayout.LabelField("ObjectA: ", grayMini, GUILayout.Width(55));
+                                                string text = line.Replace("ObjectA: ", string.Empty);
+                                                EditorGUILayout.LabelField(text, highlightAsRefDiff ? yellowStyle : EditorStyles.label);
+                                            } else if(line.Contains("ObjectB: ")){
+                                                EditorGUILayout.LabelField("ObjectB: ", grayMini, GUILayout.Width(55));
+                                                string text = line.Replace("ObjectB: ", string.Empty);
+                                                EditorGUILayout.LabelField(text, highlightAsRefDiff ? yellowStyle : EditorStyles.label);
+                                            } else{
+                                                EditorGUILayout.LabelField(line);
+                                            }
+                                        }
+
+                                        lineIndex++;
+                                    }
+                                }
+                            }
+                        }
+
+                        GUILayout.Space(5);
+                    }
+                }
+
+                GUILayout.Space(10);
+            }
+
+            EditorGUILayout.EndScrollView();
         }
+
 
         private void CompareGameObjects(){
             comparisonResults.Clear();
