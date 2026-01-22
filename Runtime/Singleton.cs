@@ -5,15 +5,40 @@ namespace HelperExtensions
 {
 	public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 	{
+		protected virtual bool AllowAutoCreation => true;
+		
 		public static T Instance
 		{
 			get
 			{
-				if (_instance == null) _instance = FindFirstObjectByType<T>(FindObjectsInactive.Include);
 				if (_instance == null)
 				{
-					_instance = new GameObject(typeof(T).Name).AddComponent<T>();
-					Debug.Log("Singleton of type : " + typeof(T).Name + " not found on scene. Creating one automatically now");
+					// Try to find existing instance
+					_instance = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+
+					// Only auto-create if allowed
+					if (_instance == null)
+					{
+						// Check if T allows auto-creation
+						if (typeof(T).IsSubclassOf(typeof(Singleton<T>)))
+						{
+							var tempGO = new GameObject(typeof(T).Name);
+							var tempInstance = tempGO.AddComponent<T>();
+
+							// Only keep it if AllowAutoCreation is true
+							var singletonComponent = tempInstance as Singleton<T>;
+							if (singletonComponent != null && singletonComponent.AllowAutoCreation)
+							{
+								_instance = tempInstance;
+								Debug.Log($"Singleton of type {typeof(T).Name} not found. Automatically created.");
+							}
+							else
+							{
+								Destroy(tempGO);
+								Debug.LogWarning($"Singleton of type {typeof(T).Name} not found and auto-creation is disabled.");
+							}
+						}
+					}
 				}
 
 				return _instance;

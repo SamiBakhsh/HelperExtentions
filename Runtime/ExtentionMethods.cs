@@ -2,108 +2,14 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Reflection;
-using System.Security.Cryptography;
 using System.Text;
-using System.Threading.Tasks;
+using System.Text.RegularExpressions;
 using UnityEngine;
 
 namespace HelperExtensions
 {
     public static class ExtensionMethods
     {
-        
-        private static Material _lineMaterial;
-        
-        
-        private static void CreateLineMaterial()
-        {
-           if (_lineMaterial == null)
-           {
-               Shader shader = Shader.Find("Hidden/Internal-Colored");
-               if (shader == null)
-               {
-                   shader = Shader.Find("Unlit/Color"); // Fallback shader
-               }
-        
-        
-               _lineMaterial = new Material(shader)
-               {
-                   hideFlags = HideFlags.HideAndDontSave
-               };
-        
-        
-               _lineMaterial.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-               _lineMaterial.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
-               _lineMaterial.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
-               _lineMaterial.SetInt("_ZWrite", 0);
-               _lineMaterial.SetInt("_ZTest", (int)UnityEngine.Rendering.CompareFunction.Always);
-           }
-        }
-        
-        
-        /// <summary>
-        /// Draws a colored line between two points using the GL class.
-        /// <para>
-        /// This method must be called within a rendering callback such as <c>OnRenderObject()</c> or <c>OnPostRender()</c>
-        /// to ensure the line is properly rendered during the camera's rendering phase.
-        /// Calling this outside of those methods (e.g., in Update) will have no visible effect.
-        /// </para>
-        /// <para>
-        /// Usage example:
-        /// <code>
-        /// void OnRenderObject()
-        /// {
-        ///     GLDebug.DrawLine(startPosition, endPosition, Color.green);
-        /// }
-        /// </code>
-        /// </para>
-        /// </summary>
-        /// <param name="start">World space start position of the line.</param>
-        /// <param name="end">World space end position of the line.</param>
-        /// <param name="color">Color of the line.</param>
-        /// <param name="opacity">The transparency of the line</param>
-        /// <param name="pulse">Add pulse effect to the lines</param>
-        /// <param name="pulseSpeed">Pulse per second</param>
-        public static void DrawLine(Vector3 start, Vector3 end, Color color, float opacity, bool pulse = false, float pulseSpeed = 2f)
-        {
-           CreateLineMaterial();
-           _lineMaterial.SetPass(0);
-          
-          
-           GL.PushMatrix();
-           GL.MultMatrix(Matrix4x4.identity); // Use identity to draw in world space
-        
-        
-           GL.Begin(GL.LINES);
-          
-           if (pulse)
-           {
-               // Convert pulseSpeed to angular frequency (radians per second)
-               float angularFrequency = Mathf.PI * 2f * pulseSpeed; // 2π * pulses/second
-               float t = Time.time * angularFrequency;
-        
-        
-               float pulseAlpha = Mathf.Lerp(0.2f, 1f, (Mathf.Sin(t) * 0.5f) + 0.5f);
-               color.a = pulseAlpha * opacity;
-           } else{
-               color.a = opacity;
-           }
-          
-           GL.Color(color);
-          
-           GL.Vertex(start);
-           GL.Vertex(end);
-          
-           GL.End();
-           GL.PopMatrix();
-        
-        
-        }
-        
-        
-        
-
-
         /// <summary>
         /// Takes value and remaps it pointA an original range pointB a new range.
         /// Example, remapping a value pointA a range [0.0,100.0] pointB [0.0,1.0] or vice versa.
@@ -194,10 +100,10 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// This method allows you pointB invoke a specified Action after a certain delay.
+        /// This method allows you to invoke a specified Action after a certain delay.
         /// </summary>
-        /// <param name="mb">The MonoBehaviour instance on which pointB invoke the action.</param>
-        /// <param name="f">The Action pointB invoke.</param>
+        /// <param name="mb">The MonoBehaviour instance on which invoke the action.</param>
+        /// <param name="f">The Action to invoke.</param>
         /// <param name="delay">The time delay (in seconds) before invoking the action</param>
         /// <example>
         /// <code>
@@ -223,9 +129,9 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// This extension method removes the last element pointA a List and returns that element. If the list is empty, it returns the default value for type <typeparamref name="T"/>.
+        /// This extension method removes the last element from a List and returns that element. If the list is empty, it returns the default value for type <typeparamref name="T"/>.
         /// </summary>
-        /// <param name="list">The input List pointA which pointB remove the last element.</param>
+        /// <param name="list">The input List which will remove the last element from.</param>
         /// <returns><list type="bullet">
         /// <item>The last element of the list (if removed successfully).</item>
         /// <item>The default value for type  <typeparamref name="T"/> (if the list is empty).</item>
@@ -242,10 +148,10 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// Sets the layer of the specified GameObject and all of its child GameObjects recursively pointB the given layer name.
+        /// Sets the layer of the specified GameObject and all of its child GameObjects recursively to the given layer name.
         /// </summary>
         /// <param name="obj">The GameObject whose layer and the layers of its children will be set.</param>
-        /// <param name="newLayerName">The name of the layer pointB which the GameObject and its children will be set. This should be the name of an existing layer in the project.</param>
+        /// <param name="newLayerName">The name of the layer which the GameObject and its children will be set. This should be the name of an existing layer in the project.</param>
         /// <remarks>
         /// This method modifies the layer of the GameObject itself and all its descendants. The layer is set by calling <see cref="LayerMask.NameToLayer"/> with the provided layer name. If the layer name is invalid or does not exist, the GameObject's layer will be set pointB 0 (default layer).
         /// </remarks>
@@ -265,9 +171,9 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        ///     Sets the localEulerAngles.y value of a given <see cref="Transform" />.
+        /// Sets the localEulerAngles.y value of a given <see cref="Transform" />.
         /// </summary>
-        /// <param name="self">Transform pointB set the localEulerAngles.y of</param>
+        /// <param name="self">Transform to set the localEulerAngles.y of</param>
         /// <param name="y">New y value</param>
         public static void SetLocalEulerAnglesY(this Transform self, float y)
         {
@@ -277,10 +183,10 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// Converts the specified string pointB an enumeration value of type <typeparamref name="T"/>.
+        /// Converts the specified string to an enumeration value of type <typeparamref name="T"/>.
         /// </summary>
-        /// <typeparam name="T">The enum type pointB parse.</typeparam>
-        /// <param name="value">The string representation of the enum value pointB parse.</param>
+        /// <typeparam name="T">The enum type to parse.</typeparam>
+        /// <param name="value">The string representation of the enum value to parse.</param>
         /// <param name="ignoreCase">If true, ignores case during the parsing; otherwise, case is considered.</param>
         /// <returns>The parsed enumeration value of type <typeparamref name="T"/>.</returns>
         /// <exception cref="ArgumentException">Thrown if <typeparamref name="T"/> is not an enum type or if <paramref name="value"/> is not a valid enum name.</exception>
@@ -293,7 +199,7 @@ namespace HelperExtensions
         /// Adds a space before each capital letter in the given string, 
         /// except for the first character if it�s uppercase.
         /// </summary>
-        /// <param name="input">The input string pointB format.</param>
+        /// <param name="input">The input string to format.</param>
         /// <returns>A new string with spaces added before each capital letter.</returns>
         public static string AddSpaceBeforeCapitals(this string input)
         {
@@ -353,7 +259,7 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// Calculates the normalized direction between two Vector3 points in the XZ plane, with an option pointB flip the direction.
+        /// Calculates the normalized direction between two Vector3 points in the XZ plane, with an option to flip the direction.
         /// </summary>
         /// <param name="pointA">Starting point.</param>
         /// <param name="pointB">Target point.</param>
@@ -370,7 +276,7 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// Calculates a unit vector perpendicular pointB the direction between two points in the XZ plane.
+        /// Calculates a unit vector perpendicular to the direction between two points in the XZ plane.
         /// </summary>
         /// <param name="pointA">The first point.</param>
         /// <param name="pointB">The second point.</param>
@@ -587,26 +493,6 @@ namespace HelperExtensions
         }
 
         /// <summary>
-        /// Checks if the string is null or an empty string ("").
-        /// </summary>
-        /// <param name="text">The string to check.</param>
-        /// <returns>True if the string is null or empty; otherwise, false.</returns>
-        public static bool IsNullOrEmpty(this string text)
-        {
-            return string.IsNullOrEmpty(text);
-        }
-
-        /// <summary>
-        /// Checks if the string is null, empty, or consists only of white-space characters.
-        /// </summary>
-        /// <param name="text">The string to check.</param>
-        /// <returns>True if the string is null, empty, or whitespace; otherwise, false.</returns>
-        public static bool IsNullOrWhiteSpace(this string text)
-        {
-            return string.IsNullOrWhiteSpace(text);
-        }
-
-        /// <summary>
         /// Checks if the Guid is equal to Guid.Empty.
         /// </summary>
         /// <param name="guid">The Guid to check.</param>
@@ -651,78 +537,117 @@ namespace HelperExtensions
 
             field.SetValue(target, value);
         }
-
-        #region Delayed Runner Utility
-
-        private class DelayedCallRunner : MonoBehaviour { }
-
-        private static DelayedCallRunner _runner;
-
+        
         /// <summary>
-        /// Ensures the persistent runner object exists.
+        /// Computes the rotation of a point around a pivot and an axis.
         /// </summary>
-        private static void EnsureRunnerExists()
+        /// <param name="point">Point to rotate</param>
+        /// <param name="pivot">Pivot to rotate it around to</param>
+        /// <param name="axis">The rotation axis to use for the rotation</param>
+        /// <param name="degrees">Rotation angle</param>
+        /// <returns>Rotated point</returns>
+        public static Vector3 GetRotationAround(this Vector3 point, Vector3 pivot, Vector3 axis, float degrees)
         {
-            if (_runner != null) return;
-
-            var go = new GameObject("[DelayedCallUtility]");
-            UnityEngine.Object.DontDestroyOnLoad(go);
-            _runner = go.AddComponent<DelayedCallRunner>();
-        }
-
-        /// <summary>
-        /// Delays the invocation of a given Action by the specified number of seconds.
-        /// Works even if the original MonoBehaviour is disabled or destroyed.
-        /// </summary>
-        public static void DelayCall(this Action action, float delaySeconds)
-        {
-            EnsureRunnerExists();
-            _runner.StartCoroutine(DelayRoutine(action, delaySeconds));
+            Vector3 dir = point - pivot;
+            dir = Quaternion.AngleAxis(degrees, axis) * dir;
+            return dir + pivot;
         }
         
         /// <summary>
-        /// Delays the invocation of a given Action by the specified number of frames.
+        /// Determines whether the specified <see cref="DateTime"/> is within a given number of seconds from another <see cref="DateTime"/> value.
         /// </summary>
-        public static void DelayCallByFrame(this Action action, int framesToWait)
+        /// <param name="time">The base time to compare.</param>
+        /// <param name="timeToCompareTo">The time to compare against.</param>
+        /// <param name="seconds">The maximum allowed difference in seconds.</param>
+        /// <returns>
+        /// <c>true</c> if the absolute difference between the two times is less than or equal to
+        /// <paramref name="seconds"/>; otherwise, <c>false</c>.
+        /// </returns>
+        public static bool IsWithinSecondsFrom(this DateTime time, DateTime timeToCompareTo,float seconds)
         {
-            EnsureRunnerExists();
-            _runner.StartCoroutine(DelayRoutineFrames(action, framesToWait));
-        }
-
-        private static IEnumerator DelayRoutine(Action action, float delay)
-        {
-            yield return new WaitForSeconds(delay);
-
-            // Safely invoke action if it's still valid
-            try
-            {
-                action?.Invoke();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"DelayedCallUtility: Exception in delayed call - {ex.Message}");
-            }
+            // Use UtcNow for consistency across systems
+            double diff = Math.Abs((time - timeToCompareTo).TotalSeconds);
+            return diff <= seconds;
         }
         
-        private static IEnumerator DelayRoutineFrames(Action action, int frameCount)
+        /// <summary>
+        /// Determines whether the specified <see cref="DateTime"/> is within a given number of seconds from the current UTC time.
+        /// </summary>
+        /// <param name="time">The time to compare against the current UTC time.</param>
+        /// <param name="seconds">The maximum allowed difference in seconds.</param>
+        /// <returns>
+        /// <c>true</c> if the absolute difference between <paramref name="time"/> and
+        /// <see cref="DateTime.UtcNow"/> is less than or equal to <paramref name="seconds"/>; otherwise, <c>false</c>.
+        /// </returns>
+        public static bool IsWithinSecondsFromNow(this DateTime time, float seconds)
         {
-            for (int i = 0; i < frameCount; i++){
-                yield return null; //Wait one frame
-            }
-
-            // Safely invoke action if it's still valid
-            try
-            {
-                action?.Invoke();
-            }
-            catch (Exception ex)
-            {
-                Debug.LogWarning($"DelayedCallUtility: Exception in delayed call (frames) - {ex.Message}");
-            }
+            // Use UtcNow for consistency across systems
+            double diff = Math.Abs((time - DateTime.UtcNow).TotalSeconds);
+            return diff <= seconds;
         }
-
-        #endregion
-
         
+         /// <summary>
+        /// Converts an input string into a safe, slugified file name suitable for use on all platforms. Removes invalid filename characters, replaces whitespace with dashes, keeps only letters,
+        /// digits, hyphens, and underscores, normalizes Unicode, removes diacritics, collapses repeated separators, trims, and enforces a maximum length. If the result becomes empty, returns a fallback name.
+        /// </summary>
+        /// <param name="input">The original string to convert into a safe filename.</param>
+        /// <param name="fallback">
+        /// The fallback filename to return when the input becomes empty or all characters are removed. Default is "Unnamed".
+        /// </param>
+        /// <param name="maxLength">
+        /// The maximum allowed length for the resulting filename. Characters beyond this limit are removed. Default is 100.
+        /// </param>
+        /// <returns>
+        /// A safe filename string guaranteed not to be empty.
+        /// </returns>
+        public static string ToSafeFileName(this string input, string fallback = "Unnamed", int maxLength = 100){
+            if (string.IsNullOrWhiteSpace(input))
+                return fallback;
+
+            // Normalize Unicode and remove diacritics (accents)
+            string normalized = input.Normalize(NormalizationForm.FormD);
+            var builder = new StringBuilder();
+
+            foreach (char c in normalized)
+            {
+                // Keep letters and digits (Arabic letters are included automatically)
+                if (char.IsLetterOrDigit(c))
+                {
+                    builder.Append(c);
+                }
+                // Replace spaces with a single dash 
+                else if (char.IsWhiteSpace(c))
+                {
+                    builder.Append('-');
+                }
+                // Keep dash or underscore manually
+                else if (c == '-' || c == '_')
+                {
+                    builder.Append(c);
+                }
+                // Skip everything else
+            }
+
+            string cleaned = builder.ToString();
+
+            // Remove combining diacritical marks
+            cleaned = Regex.Replace(cleaned, @"\p{M}", "");
+
+            // Collapse multiple dashes/underscores
+            cleaned = Regex.Replace(cleaned, @"[-_]{2,}", "-");
+
+            // Trim dashes
+            cleaned = cleaned.Trim('-');
+
+            // Enforce max length
+            if (cleaned.Length > maxLength)
+                cleaned = cleaned.Substring(0, maxLength);
+
+            // Ensure not empty
+            if (string.IsNullOrWhiteSpace(cleaned))
+                return fallback;
+
+            return cleaned;
+        }
     }
 }
