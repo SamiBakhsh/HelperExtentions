@@ -1,8 +1,9 @@
 using UnityEditor;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions{
-    public class VersionSettings : ScriptableObject{
+    public partial class VersionSettings : ScriptableObject{
 
         #region Public Fields
 
@@ -39,6 +40,7 @@ namespace HelperExtensions{
 
         #region Private & Protected Fields
 
+        [AutoStaticsCleanup]
         private static VersionSettings _instance;
 
         private string baseProductName;

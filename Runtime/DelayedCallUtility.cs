@@ -1,9 +1,10 @@
 using System;
 using System.Collections;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions{
-    public static class DelayedCallUtility{
+    public static partial class DelayedCallUtility{
 
         #region Public Fields
 
@@ -15,6 +16,7 @@ namespace HelperExtensions{
 
         #region Private & Protected Fields
 
+        [AutoStaticsCleanup]
         private static DelayedCallUtility.DelayedCallRunner _runner;
 
         #endregion

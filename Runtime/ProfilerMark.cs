@@ -2,13 +2,14 @@ using System;
 using System.Collections.Generic;
 using System.Diagnostics;
 using Unity.Profiling;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions{
     /// <summary>
     /// Utility class for creating and managing Unity profiler markers with optional timing logs.
     /// Supports manual begin/end profiling and scoped profiling using <c>using</c> statements.
     /// </summary>
-    public static class ProfilerMark{
+    public static partial class ProfilerMark{
 
         #region Public Fields
 
@@ -23,12 +24,14 @@ namespace HelperExtensions{
         /// <summary>
         /// Stores created <see cref="ProfilerMarker"/> instances keyed by marker name to avoid duplication.
         /// </summary>
-        private static readonly Dictionary<string, ProfilerMarker> Markers = new();
+        [AutoStaticsCleanup]
+        private static Dictionary<string, ProfilerMarker> Markers = new();
 
         /// <summary>
         /// Stores timing <see cref="Stopwatch"/> instances per marker name to measure elapsed time.
         /// </summary>
-        private static readonly Dictionary<string, Stopwatch> Timers = new();
+        [AutoStaticsCleanup]
+        private static Dictionary<string, Stopwatch> Timers = new();
 
         #endregion
 

@@ -1,9 +1,10 @@
 ﻿using System;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions
 {
-	public abstract class Singleton<T> : MonoBehaviour where T : MonoBehaviour
+	public abstract partial class Singleton<T> : MonoBehaviour where T : MonoBehaviour
 	{
 		protected virtual bool AllowAutoCreation => true;
 		
@@ -14,7 +15,7 @@ namespace HelperExtensions
 				if (_instance == null)
 				{
 					// Try to find existing instance
-					_instance = FindFirstObjectByType<T>(FindObjectsInactive.Include);
+					_instance = FindAnyObjectByType<T>(FindObjectsInactive.Include);
 
 					// Only auto-create if allowed
 					if (_instance == null)
@@ -44,6 +45,7 @@ namespace HelperExtensions
 				return _instance;
 			}
 		}
+		[AutoStaticsCleanup]
 		private static T _instance;
 
 		

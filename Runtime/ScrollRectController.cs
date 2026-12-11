@@ -1,9 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 using System.Collections;
+using Unity.Scripting.LifecycleManagement;
 
 namespace SAMI.ARMissionPlanning.Helpers{
-    public static class ScrollRectController{
+    public static partial class ScrollRectController{
 
         #region Public Fields
 
@@ -412,6 +413,7 @@ namespace SAMI.ARMissionPlanning.Helpers{
         private class CoroutineRunner : MonoBehaviour{
         }
 
+        [AutoStaticsCleanup]
         private static CoroutineRunner _runner;
 
         private static CoroutineRunner Runner

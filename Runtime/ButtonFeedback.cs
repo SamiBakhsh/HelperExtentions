@@ -9,6 +9,7 @@ using UnityEngine;
 using UnityEngine.Events;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions
 {
@@ -17,7 +18,7 @@ namespace HelperExtensions
     /// </summary>
     /// <remarks>For the script to function properly, add <see cref="ButtonFeedback"/> script in (Project Settings -> Script Excution Order) and make the excution time of this script before the default time (-20) is a good value.</remarks>
     [RequireComponent(typeof(Button))]
-    public class ButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
+    public partial class ButtonFeedback : MonoBehaviour, IPointerEnterHandler, IPointerExitHandler, IPointerDownHandler
     {
 
         #region Public Fields
@@ -29,6 +30,7 @@ namespace HelperExtensions
         /// </summary>
         public Sprite DefaultSprite => defaultSprite;
 
+        [AutoStaticsCleanup]
         public static event Action<string> ResetButtonEvent;
 
         /// <summary>
@@ -203,6 +205,7 @@ namespace HelperExtensions
         /// <summary>
         /// Event called when the btton is clicked
         /// </summary>
+        [AutoStaticsCleanup]
         static private event Action<string, ButtonFeedback> buttonClickedEvent;
 
         /// <summary>
@@ -734,10 +737,17 @@ namespace HelperExtensions
                 
                 if (!string.IsNullOrEmpty(typeName))
                 {
+#if UNITY_6000_7_OR_NEWER
+                    parameterType = Type.GetType(typeName, false) ??
+                                     UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies()
+                                             .SelectMany(a => a.GetTypes())
+                                             .FirstOrDefault(t => t.FullName == typeName);
+#else
                     parameterType = Type.GetType(typeName, false) ?? 
                                      AppDomain.CurrentDomain.GetAssemblies()
                                              .SelectMany(a => a.GetTypes())
                                              .FirstOrDefault(t => t.FullName == typeName);
+#endif
                 }
                 
                 switch (modeValue)

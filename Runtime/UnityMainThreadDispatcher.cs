@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Concurrent;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions
 {
@@ -25,7 +26,7 @@ namespace HelperExtensions
     /// });
     /// </code>
     /// </example>
-    public class UnityMainThreadDispatcher : MonoBehaviour
+    public partial class UnityMainThreadDispatcher : MonoBehaviour
     {
 
         #region Public Fields
@@ -37,7 +38,9 @@ namespace HelperExtensions
         #endregion
 
         #region Private & Protected Fields
-        private static readonly ConcurrentQueue<Action> _executionQueue = new ConcurrentQueue<Action>();
+        [AutoStaticsCleanup]
+        private static ConcurrentQueue<Action> _executionQueue = new ConcurrentQueue<Action>();
+        [AutoStaticsCleanup]
         private static UnityMainThreadDispatcher _instance;
         #endregion
 

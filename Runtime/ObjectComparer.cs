@@ -5,6 +5,7 @@ using System.Reflection;
 using System.Runtime.CompilerServices;
 using System.Text;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions
 {
@@ -32,12 +33,13 @@ namespace HelperExtensions
     /// }
     /// </code>
     /// </example>
-    public static class ObjectComparer
+    public static partial class ObjectComparer
     {
         #region Private Fields
 
         // Cache for reflection results to improve performance
-        private static readonly Dictionary<Type, FieldInfo[]> _fieldCache = new Dictionary<Type, FieldInfo[]>();
+        [AutoStaticsCleanup]
+        private static Dictionary<Type, FieldInfo[]> _fieldCache = new Dictionary<Type, FieldInfo[]>();
 
         #endregion
 

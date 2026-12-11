@@ -1,6 +1,7 @@
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions{
 
@@ -24,7 +25,7 @@ namespace HelperExtensions{
     /// GLDraw.EndBatchLines();
     /// </code>
     /// </example>
-    public static class GLDraw{
+    public static partial class GLDraw{
 
         #region Public Fields
 
@@ -36,12 +37,16 @@ namespace HelperExtensions{
 
         #region Private & Protected Fields
 
+        [AutoStaticsCleanup]
         private static Material glDrawMaterial;
 
+        [AutoStaticsCleanup]
         private static List<BatchedLine> batchedLines = new List<BatchedLine>();
         
-        private static readonly List<BatchedCube> batchedCubes = new();
-        private static readonly List<BatchedSphere> batchedSpheres = new();
+        [AutoStaticsCleanup]
+        private static List<BatchedCube> batchedCubes = new();
+        [AutoStaticsCleanup]
+        private static List<BatchedSphere> batchedSpheres = new();
 
 
         #endregion

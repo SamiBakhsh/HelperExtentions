@@ -1,9 +1,9 @@
 {
   "name": "com.protectiongames.helperextentions",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "displayName": "Helper Extentions",
   "description": "A set of scripts that helps!",
-  "unity": "6000.1",
+  "unity": "6000.3",
   "dependencies": {
     "com.unity.ugui": "1.0.0"
 },

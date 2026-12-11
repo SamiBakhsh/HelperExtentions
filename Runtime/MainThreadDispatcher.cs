@@ -3,10 +3,11 @@ using System.Collections.Concurrent;
 using System.Threading.Tasks;
 using MyBox;
 using UnityEngine;
+using Unity.Scripting.LifecycleManagement;
 
 namespace HelperExtensions
 {
-    public class MainThreadDispatcher : Singleton<MainThreadDispatcher>
+    public partial class MainThreadDispatcher : Singleton<MainThreadDispatcher>
     {
 
         #region Public Fields
@@ -18,7 +19,8 @@ namespace HelperExtensions
         #endregion
 
         #region Private & Protected Fields
-        private static readonly ConcurrentQueue<Action> _executionQueue = new ConcurrentQueue<Action>();
+        [AutoStaticsCleanup]
+        private static ConcurrentQueue<Action> _executionQueue = new ConcurrentQueue<Action>();
         #endregion
         
         #region Constructors
